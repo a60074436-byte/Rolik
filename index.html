@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ролики</title>
+<style>
+:root{--bg:#101014;--card:#1a1a21;--line:#2b2b36;--text:#f2f2f5;--dim:#9a9aa8;--accent:#ff4d67;--blue:#2f9bff;--red:#ff5252;--green:#42c77a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:calc(56px + env(safe-area-inset-top)) 0 calc(78px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--line);border-radius:12px;padding:10px 16px;font-weight:600;touch-action:manipulation}
+button.main{background:var(--accent);color:#fff}
+button.wide{width:100%}
+button.small{padding:6px 12px;font-size:14px}
+button.ghost{background:none;padding:6px 8px}
+button:disabled{opacity:.5}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+header{position:fixed;top:0;left:0;right:0;z-index:5;background:rgba(16,16,20,.94);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header div{max-width:640px;margin:auto;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{font-weight:800;font-size:20px}
+.logo b{color:var(--accent)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#141419;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:640px;margin:auto;display:flex}
+nav a{flex:1;text-align:center;padding:8px 0;font-size:11px;color:var(--dim);position:relative}
+nav a i{display:block;font-style:normal;font-size:22px}
+nav a.on{color:var(--text);font-weight:700}
+.badge{position:absolute;top:2px;left:55%;background:var(--accent);color:#fff;border-radius:10px;min-width:18px;padding:0 5px;font-size:11px;font-weight:700;text-align:center}
+.bell{position:relative;font-size:22px;padding:4px 8px}
+.bell .badge{left:22px;top:-2px}
+main{max-width:640px;margin:auto;padding:12px}
+h2{font-size:20px;margin:6px 0 12px}
+.card{background:var(--card);border-radius:18px;margin-bottom:14px;overflow:hidden}
+.pad{padding:12px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.dim{color:var(--dim);font-size:13px}
+.ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#3a3a48;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;text-transform:uppercase}
+.ava.big{width:96px;height:96px;font-size:36px;margin:auto}
+.name{font-weight:700;overflow-wrap:anywhere}
+.check{width:16px;height:16px;vertical-align:-2px;margin-left:4px}
+.media{width:100%;display:block;max-height:70vh;background:#000;object-fit:contain}
+audio{width:100%;padding:8px}
+.file{display:block;text-align:center;padding:28px 12px;background:#22222c}
+.title{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;gap:4px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.liked{color:var(--accent)}
+.comments{border-top:1px solid var(--line);padding:12px 14px}
+.comment{display:flex;gap:8px;margin-bottom:12px}
+.comment .ava{width:32px;height:32px;font-size:13px}
+.sticker{font-size:64px;line-height:1.15;display:block}
+.stickers{display:none;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}
+.stickers.open{display:grid}
+.stickers button{font-size:30px;padding:6px 0;background:var(--line)}
+.send{display:flex;gap:6px;align-items:center}
+.send input{flex:1;min-width:0}
+.send button{padding:11px 13px}
+.tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;background:none;color:var(--dim)}
+.tabs button.on{background:var(--line);color:var(--text)}
+.stack>*{margin-bottom:10px}
+.error{color:var(--red);font-weight:700;min-height:22px}
+.ok{color:var(--green);font-weight:700}
+.empty{text-align:center;color:var(--dim);padding:48px 16px}
+.stats{display:flex;justify-content:center;gap:28px;margin:14px 0;text-align:center}
+.stats b{display:block;font-size:20px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:14px;margin-bottom:8px}
+.item.new{border-left:3px solid var(--accent)}
+.chat{display:flex;flex-direction:column;gap:6px;padding-bottom:130px}
+.msg{max-width:78%;padding:8px 12px;border-radius:18px;background:var(--card);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.mine{background:#c2334a;align-self:flex-end}
+.msg.st{background:none;padding:0}
+.msg small{display:block;opacity:.6;font-size:11px;text-align:right}
+.composer{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);padding:8px 12px}
+.composer>div{max-width:616px;margin:auto}
+progress{width:100%;height:12px;accent-color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#fff;color:#111;padding:10px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header><div>
+  <a class="logo" href="#/feed"><b>▶</b> Ролики</a>
+  <span id="top"></span>
+</div></header>
+<main id="app"></main>
+<nav><div id="nav"></div></nav>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.SITE_CONFIG || {};
+const BASE = String(CFG.url || '').trim().replace(/\/(rest\/v1)?\/?$/, '');
+const KEY = String(CFG.key || '').trim();
+const MAX_SIZE = 50 * 1024 * 1024;
+const STICKERS = {laugh:'😂',love:'😍',cool:'😎',cry:'😭',angry:'😡',wow:'🤯',fire:'🔥',heart:'❤️',like:'👍',clap:'👏',party:'🥳',skull:'💀',cat:'😹',dog:'🐶',unicorn:'🦄',rocket:'🚀',crown:'👑',pizza:'🍕',ghost:'👻',clown:'🤡',think:'🤔',sleep:'😴',hi:'👋',hundred:'💯'};
+const ERRORS = {
+  BAD_PASSWORD:'Неправильный пароль', NO_USER:'Такого аккаунта нет. Проверь логин',
+  LOGIN_TAKEN:'Логин занят', NICK_TAKEN:'Ник занят',
+  BAD_LOGIN:'Логин: 3–20 символов, только английские буквы, цифры, _ или точка',
+  BAD_NICK:'Ник: от 2 до 20 символов', WEAK_PASSWORD:'Пароль: минимум 6 символов',
+  TOO_MANY:'Слишком часто. Подожди немного', BANNED:'Этот аккаунт заблокирован',
+  NICK_WAIT:'Ник можно менять только раз в день', AVATAR_WAIT:'Аватарку можно менять только раз в день',
+  NO_TITLE:'Напиши название', NOT_AUTH:'Войди в аккаунт', FORBIDDEN:'Нет прав',
+  NO_FILE:'Файл не загрузился, попробуй ещё раз', NOT_FOUND:'Уже удалено',
+  PGRST202:'База не настроена: запусти baza.txt в Supabase (SQL Editor)',
+  NET:'Нет связи с базой. Проверь интернет и config.js'
+};
+
+const $ = (s, el=document) => el.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  mem:null,
+  get(){ try { return localStorage.getItem('rolik_token') || this.mem; } catch(e){ return this.mem; } },
+  set(v){ this.mem = v; try { v ? localStorage.setItem('rolik_token', v) : localStorage.removeItem('rolik_token'); } catch(e){} }
+};
+let me = null, seq = 0, timers = [], feedTab = 'new', searchQ = '';
+const viewed = new Set();
+
+/* ---------- связь с базой ---------- */
+function headers(extra){ return Object.assign({apikey: KEY, Authorization: 'Bearer ' + KEY}, extra); }
+function fail(code){ const e = new Error(ERRORS[code] || ('Ошибка: ' + code)); e.code = code; return e; }
+async function rpc(name, args){
+  let res, data = null;
+  try {
+    res = await fetch(BASE + '/rest/v1/rpc/' + name, {method:'POST', headers: headers({'Content-Type':'application/json'}), body: JSON.stringify(args || {})});
+    const t = await res.text();
+    data = t ? JSON.parse(t) : null;
+  } catch(e){ throw fail('NET'); }
+  if (!res.ok){
+    const code = data && data.code === 'PGRST202' ? 'PGRST202' : (data && data.message) || res.status;
+    if (code === 'NOT_AUTH'){ store.set(null); me = null; chrome(); location.hash = '#/login'; }
+    throw fail(code);
+  }
+  if (data && data.error) throw fail(data.error);
+  return data;
+}
+const auth = (name, args) => rpc(name, Object.assign({p_token: store.get()}, args));
+const fileUrl = path => BASE + '/storage/v1/object/public/media/' + path;
+function uploadFile(path, file, onProgress){
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', BASE + '/storage/v1/object/media/' + path);
+    const h = headers({'Content-Type': file.type || 'application/octet-stream', 'x-upsert':'false'});
+    for (const k in h) x.setRequestHeader(k, h[k]);
+    x.upload.onprogress = e => e.lengthComputable && onProgress && onProgress(e.loaded / e.total);
+    x.onload = () => x.status < 300 ? ok() : no(new Error('Файл не принят (' + x.status + '). Возможно, он слишком большой или место закончилось'));
+    x.onerror = () => no(fail('NET'));
+    x.send(file);
+  });
+}
+function removeFile(path){
+  if (path) fetch(BASE + '/storage/v1/object/media/' + path, {method:'DELETE', headers: headers()}).catch(()=>{});
+}
+
+/* ---------- мелочи ---------- */
+function toast(text){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = text;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3000);
+}
+async function guard(fn, btn){
+  if (btn) btn.disabled = true;
+  try { await fn(); } catch(e){ toast(e.message); }
+  if (btn) btn.disabled = false;
+}
+function needLogin(){ if (me) return false; toast('Сначала войди или зарегистрируйся'); location.hash = '#/login'; return true; }
+const when = d => new Date(d).toLocaleString('ru-RU', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const CHECK = '<svg class="check" viewBox="0 0 24 24" aria-label="галочка"><circle cx="12" cy="12" r="11" fill="#2f9bff"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const nick = u => esc(u.nick) + (u.verified ? CHECK : '') + (u.owner ? ' <span title="Владелец">👑</span>' : '');
+const ava = (u, cls='') => u.avatar ? `<img class="ava ${cls}" src="${esc(fileUrl(u.avatar))}" alt="">` : `<span class="ava ${cls}">${esc([...u.nick][0])}</span>`;
+const userRow = (u, extra='') => `<a class="item" href="#/u/${esc(u.id)}">${ava(u)}<span class="grow name">${nick(u)}</span>${extra}</a>`;
+const stickerPanel = () => `<div class="stickers">${Object.entries(STICKERS).map(([k,v]) => `<button type="button" data-sticker="${k}">${v}</button>`).join('')}</div>`;
+const sticker = k => `<span class="sticker">${STICKERS[k] || '❓'}</span>`;
+
+/* ---------- ролики ---------- */
+function mediaHtml(v){
+  const url = esc(fileUrl(v.path)), ext = v.path.split('.').pop(), m = v.mime || '';
+  const dl = `<a class="file" href="${url}?download" target="_blank" rel="noopener">📎 Скачать файл .${esc(ext)} (${(v.size/1048576).toFixed(1)} МБ)</a>`;
+  if (m.startsWith('video/') || /^(mp4|mov|m4v|webm|3gp|avi|mkv)$/.test(ext))
+    return `<video class="media" controls playsinline preload="metadata" src="${url}#t=0.1"></video><a class="dim" style="display:block;padding:6px 14px 0" href="${url}?download" target="_blank" rel="noopener">Не играет? Скачать</a>`;
+  if (m.startsWith('image/')) return `<img class="media" loading="lazy" src="${url}" alt="">`;
+  if (m.startsWith('audio/')) return `<audio controls preload="metadata" src="${url}"></audio>`;
+  return dl;
+}
+function videoCard(v){
+  const el = document.createElement('article');
+  el.className = 'card';
+  const mine = me && (me.id === v.author.id || me.owner);
+  el.innerHTML = `
+    <a class="row pad" href="#/u/${esc(v.author.id)}">${ava(v.author)}<span class="grow"><span class="name">${nick(v.author)}</span><br><span class="dim">${when(v.created_at)} · 👁 ${v.views}</span></span></a>
+    ${mediaHtml(v)}
+    <div class="pad">
+      <div class="title">${esc(v.title)}</div>
+      <div class="text">${esc(v.description)}</div>
+      <div class="actions">
+        <button class="small like ${v.liked ? 'liked' : ''}">${v.liked ? '❤️' : '🤍'} <span>${v.likes}</span></button>
+        <button class="small talk">💬 <span>${v.comments}</span></button>
+        <button class="small share">↗️</button>
+        <span class="grow"></span>
+        ${mine ? '<button class="ghost del" title="Удалить">🗑</button>' : '<button class="ghost report" title="Пожаловаться">⚑</button>'}
+      </div>
+    </div>
+    <div class="comments" hidden></div>`;
+
+  const video = $('video', el);
+  if (video) video.addEventListener('play', () => {
+    document.querySelectorAll('video').forEach(o => o !== video && o.pause());
+    if (!viewed.has(v.id)){ viewed.add(v.id); rpc('api_view', {p_id: v.id}).catch(()=>{}); }
+  });
+  $('.like', el).onclick = e => { const b = e.currentTarget; if (needLogin()) return; guard(async () => {
+    const r = await auth('api_toggle_like', {p_video: v.id});
+    b.classList.toggle('liked', r.liked);
+    b.innerHTML = `${r.liked ? '❤️' : '🤍'} <span>${r.likes}</span>`;
+  }, b); };
+  $('.talk', el).onclick = () => { const box = $('.comments', el); box.hidden = !box.hidden; if (!box.hidden) openComments(v, el); };
+  $('.share', el).onclick = async () => {
+    const url = location.href.split('#')[0] + '#/v/' + v.id;
+    try { if (navigator.share) await navigator.share({title: v.title, url}); else { await navigator.clipboard.writeText(url); toast('Ссылка скопирована'); } } catch(e){}
+  };
+  if (mine) $('.del', el).onclick = () => { if (confirm('Удалить этот ролик?')) guard(async () => {
+    const r = await auth('api_delete_video', {p_id: v.id}); removeFile(r.path); el.remove(); toast('Удалено');
+  }); };
+  else $('.report', el).onclick = () => { if (needLogin()) return; if (confirm('Пожаловаться на этот ролик?')) guard(async () => {
+    await auth('api_report', {p_video: v.id}); toast('Жалоба отправлена владельцу');
+  }); };
+  return el;
+}
+
+async function openComments(v, card){
+  const box = $('.comments', card);
+  box.innerHTML = `<div class="list dim">Загрузка…</div>
+    <form class="send"><button type="button" class="st">🙂</button><input maxlength="500" placeholder="Комментарий…"><button class="main">➤</button></form>${stickerPanel()}`;
+  const list = $('.list', box), input = $('input', box), panel = $('.stickers', box);
+  const load = async () => {
+    const items = await rpc('api_comments', {p_video: v.id, p_token: store.get()});
+    $('.talk span', card).textContent = items.length;
+    list.className = 'list';
+    list.innerHTML = items.length ? items.map(c => `<div class="comment">
+        <a href="#/u/${esc(c.author.id)}">${ava(c.author)}</a>
+        <div class="grow"><span class="name">${nick(c.author)}</span> <span class="dim">${when(c.created_at)}</span>
+        ${c.body ? `<div class="text">${esc(c.body)}</div>` : ''}${c.sticker ? sticker(c.sticker) : ''}</div>
+        ${me && (me.owner || me.id === c.author.id || me.id === v.author.id) ? `<button class="ghost" data-del="${c.id}">✕</button>` : ''}
+      </div>`).join('') : '<p class="dim" style="margin-bottom:10px">Комментариев пока нет</p>';
+  };
+  const add = (body, st) => { if (needLogin()) return; guard(async () => {
+    await auth('api_add_comment', {p_video: v.id, p_body: body, p_sticker: st});
+    if (!st) input.value = '';
+    panel.classList.remove('open'); await load();
+  }); };
+  $('form', box).onsubmit = e => { e.preventDefault(); if (input.value.trim()) add(input.value, null); };
+  $('.st', box).onclick = () => panel.classList.toggle('open');
+  panel.onclick = e => { const b = e.target.closest('[data-sticker]'); if (b) add('', b.dataset.sticker); };
+  list.onclick = e => { const b = e.target.closest('[data-del]'); if (b) guard(async () => { await auth('api_delete_comment', {p_id: +b.dataset.del}); await load(); }); };
+  guard(load);
+}
+
+/* список роликов с кнопкой «Показать ещё» */
+async function videoList(box, params, emptyText){
+  const my = seq;
+  box.innerHTML = '<div class="empty">Загрузка…</div>';
+  const load = async before => {
+    const items = await rpc('api_feed', Object.assign({p_token: store.get(), p_before: before}, params));
+    if (my !== seq || !box.isConnected) return;
+    if (!before) box.innerHTML = items.length ? '' : `<div class="empty">${esc(emptyText)}</div>`;
+    items.forEach(v => box.appendChild(videoCard(v)));
+    if (items.length === 10){
+      const b = document.createElement('button'); b.className = 'wide'; b.textContent = 'Показать ещё';
+      b.onclick = () => guard(async () => { await load(items[items.length-1].id); b.remove(); }, b);
+      box.appendChild(b);
+    }
+  };
+  try { await load(null); } catch(e){ box.innerHTML = `<div class="empty error">${esc(e.message)}</div>`; }
+}
+
+/* ---------- страницы ---------- */
+const pages = {};
+
+pages.feed = () => {
+  app.innerHTML = `<div class="tabs"><button data-t="new">Все ролики</button><button data-t="following">Подписки</button></div><div id="list"></div>`;
+  const show = () => {
+    seq++;
+    app.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === feedTab));
+    videoList($('#list'), {p_tab: feedTab}, feedTab === 'new' ? 'Пока нет ни одного ролика. Выложи первый!' : 'Подпишись на кого-нибудь, и его ролики появятся здесь');
+  };
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    if (b.dataset.t === 'following' && needLogin()) return;
+    feedTab = b.dataset.t; show();
+  });
+  if (!me) feedTab = 'new';
+  show();
+};
+
+pages.search = () => {
+  app.innerHTML = `<form class="send" style="margin-bottom:14px"><input type="search" id="q" placeholder="Название ролика или ник" value="${esc(searchQ)}" enterkeyhint="search"><button class="main">Найти</button></form><div id="users"></div><div id="list"></div>`;
+  const run = async () => {
+    const my = ++seq, q = searchQ;
+    if (!q){ $('#users').innerHTML = ''; $('#list').innerHTML = '<div class="empty">Напиши, что искать</div>'; return; }
+    videoList($('#list'), {p_query: q}, `Не нашлось видео по запросу «${q}»`);
+    guard(async () => {
+      const users = await rpc('api_search_users', {p_query: q});
+      if (my === seq) $('#users').innerHTML = users.map(u => userRow(u)).join('');
+    });
+  };
+  $('form', app).onsubmit = e => { e.preventDefault(); searchQ = $('#q').value.trim(); $('#q').blur(); run(); };
+  run();
+};
+
+pages.video = async id => {
+  const my = seq;
+  const v = await rpc('api_video', {p_id: +id, p_token: store.get()});
+  if (my !== seq) return;
+  app.innerHTML = '';
+  if (!v){ app.innerHTML = '<div class="empty">Ролик удалён или не найден</div>'; return; }
+  const card = videoCard(v); app.appendChild(card);
+  $('.comments', card).hidden = false; openComments(v, card);
+};
+
+pages.upload = () => {
+  if (needLogin()) return;
+  app.innerHTML = `<h2>Выложить ролик</h2><form class="stack">
+    <input type="file" id="f">
+    <p class="dim">Любой формат до 50 МБ. Ролик увидят все.</p>
+    <input id="t" maxlength="120" placeholder="Название">
+    <textarea id="d" maxlength="1000" placeholder="Описание (можно пропустить)"></textarea>
+    <progress max="1" value="0" hidden></progress>
+    <div class="error" id="err"></div>
+    <button class="main wide">Опубликовать</button></form>`;
+  $('form', app).onsubmit = async e => {
+    e.preventDefault();
+    const file = $('#f').files[0], title = $('#t').value.trim(), desc = $('#d').value.trim();
+    const err = $('#err'), btn = $('form button', app), bar = $('progress', app);
+    err.textContent = '';
+    if (!file) return err.textContent = 'Выбери файл';
+    if (file.size > MAX_SIZE) return err.textContent = 'Файл больше 50 МБ. Обрежь или сожми ролик';
+    if (!title) return err.textContent = 'Напиши название';
+    btn.disabled = true; bar.hidden = false; btn.textContent = 'Загружается… не закрывай страницу';
+    try {
+      const {path} = await auth('api_start_upload', {p_kind:'media', p_ext: file.name.includes('.') ? file.name.split('.').pop() : ''});
+      await uploadFile(path, file, p => bar.value = p);
+      const r = await auth('api_publish', {p_path: path, p_title: title, p_description: desc, p_mime: file.type, p_size: file.size});
+      toast('Опубликовано!'); location.hash = '#/v/' + r.id;
+    } catch(x){ err.textContent = x.message; btn.disabled = false; bar.hidden = true; btn.textContent = 'Опубликовать'; }
+  };
+};
+
+pages.login = () => {
+  if (me){ location.hash = '#/me'; return; }
+  let reg = false;
+  const draw = () => {
+    app.innerHTML = `<div class="tabs"><button data-r="0" class="${reg ? '' : 'on'}">Вход</button><button data-r="1" class="${reg ? 'on' : ''}">Регистрация</button></div>
+    <form class="stack">
+      <input id="l" placeholder="Логин (английскими буквами)" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+      ${reg ? '<input id="n" placeholder="Ник (его видят все)" maxlength="20">' : ''}
+      <input id="p" type="password" placeholder="Пароль" autocomplete="${reg ? 'new-password' : 'current-password'}">
+      <div class="error" id="err"></div>
+      <button class="main wide">${reg ? 'Зарегистрироваться' : 'Войти'}</button>
+    </form>`;
+    app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { reg = b.dataset.r === '1'; draw(); });
+    $('form', app).onsubmit = async e => {
+      e.preventDefault();
+      const btn = $('form button', app), err = $('#err'); err.textContent = ''; btn.disabled = true;
+      try {
+        const args = {p_login: $('#l').value, p_password: $('#p').value};
+        if (reg) args.p_nick = $('#n').value;
+        const r = await rpc(reg ? 'api_register' : 'api_login', args);
+        store.set(r.token); await refreshMe(); location.hash = '#/me';
+      } catch(x){ err.textContent = x.message; btn.disabled = false; }
+    };
+  };
+  draw();
+};
+
+pages.me = () => { if (needLogin()) return; return pages.user(me.id); };
+
+pages.user = async id => {
+  const my = seq;
+  const u = await rpc('api_profile', {p_user: id, p_token: store.get()});
+  if (my !== seq) return;
+  if (!u){ app.innerHTML = '<div class="empty">Нет такого пользователя</div>'; return; }
+  const own = me && me.id === u.id;
+  app.innerHTML = `<div class="card pad" style="text-align:center">
+      ${ava(u,'big')}
+      <h2 style="margin:8px 0 0">${nick(u)}</h2>
+      ${u.banned ? '<div class="error">Заблокирован</div>' : ''}
+      <div class="stats">
+        <a href="#/list/${esc(u.id)}/followers"><b id="fc">${u.followers}</b><span class="dim">подписчики</span></a>
+        <a href="#/list/${esc(u.id)}/following"><b>${u.following}</b><span class="dim">подписки</span></a>
+        <span><b>${u.likes}</b><span class="dim">лайки</span></span>
+      </div>
+      <div class="actions" style="justify-content:center">
+        ${own ? `<a href="#/settings"><button>⚙️ Настройки</button></a>${me.owner ? '<a href="#/admin"><button class="main">👑 Панель владельца</button></a>' : ''}`
+              : `<button id="follow" class="${u.is_following ? '' : 'main'}">${u.is_following ? 'Отписаться' : 'Подписаться'}</button><button id="write">✉️ Написать</button>`}
+      </div>
+      ${me && me.owner && !own ? `<div class="actions" style="justify-content:center">
+         <button class="small" id="ver">${u.verified ? 'Убрать галочку' : '✅ Дать галочку'}</button>
+         <button class="small" id="ban">${u.banned ? 'Разблокировать' : '⛔ Заблокировать'}</button></div>` : ''}
+    </div><h2>Ролики (${u.videos})</h2><div id="list"></div>`;
+  videoList($('#list'), {p_user: u.id}, 'Пока нет роликов');
+  if (!own){
+    $('#follow').onclick = e => { const b = e.currentTarget; if (needLogin()) return; guard(async () => {
+      const r = await auth('api_toggle_follow', {p_user: u.id});
+      b.textContent = r.following ? 'Отписаться' : 'Подписаться'; b.classList.toggle('main', !r.following);
+      $('#fc').textContent = +$('#fc').textContent + (r.following ? 1 : -1);
+    }, b); };
+    $('#write').onclick = () => { if (!needLogin()) location.hash = '#/chat/' + u.id; };
+    if (me && me.owner){
+      $('#ver').onclick = () => guard(async () => { await auth('api_set_verified', {p_user: u.id, p_value: !u.verified}); route(); });
+      $('#ban').onclick = () => { if (confirm(u.banned ? 'Разблокировать?' : 'Заблокировать этот аккаунт?')) guard(async () => {
+        await auth('api_set_banned', {p_user: u.id, p_value: !u.banned}); route(); }); };
+    }
+  }
+};
+
+pages.list = async (id, kind) => {
+  const my = seq;
+  const users = await rpc('api_follow_list', {p_user: id, p_kind: kind});
+  if (my !== seq) return;
+  app.innerHTML = `<h2>${kind === 'followers' ? 'Подписчики' : 'Подписки'}</h2>` + (users.length ? users.map(u => userRow(u)).join('') : '<div class="empty">Пока никого</div>');
+};
+
+async function shrink(file){
+  try {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.src = url; await img.decode();
+    const c = document.createElement('canvas'), s = Math.min(img.width, img.height);
+    c.width = c.height = 400;
+    c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 400, 400);
+    URL.revokeObjectURL(url);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    if (blob) return blob;
+  } catch(e){}
+  throw new Error('Это не картинка. Выбери фото');
+}
+
+pages.settings = async () => {
+  if (needLogin()) return;
+  await refreshMe();
+  const later = d => d && new Date(d) > new Date();
+  const nickWait = later(me.nick_next), avaWait = later(me.avatar_next);
+  app.innerHTML = `<h2>Настройки</h2><p class="dim" style="margin-bottom:12px">Твой логин: ${esc(me.login)}</p>
+    <div class="card pad stack" style="text-align:center">${ava(me,'big')}
+      <input type="file" id="af" accept="image/*" ${avaWait ? 'disabled' : ''}>
+      <p class="dim">${avaWait ? 'Аватарку снова можно сменить ' + when(me.avatar_next) : 'Аватарку можно менять раз в день'}</p></div>
+    <form id="nf" class="card pad stack">
+      <input id="n" maxlength="20" value="${esc(me.nick)}" ${nickWait ? 'disabled' : ''}>
+      <p class="dim">${nickWait ? 'Ник снова можно сменить ' + when(me.nick_next) : 'Ник можно менять раз в день'}</p>
+      <div class="error" id="ne"></div>
+      <button class="main wide" ${nickWait ? 'disabled' : ''}>Сменить ник</button></form>
+    <form id="pf" class="card pad stack">
+      <input id="po" type="password" placeholder="Старый пароль" autocomplete="current-password">
+      <input id="pn" type="password" placeholder="Новый пароль" autocomplete="new-password">
+      <div class="error" id="pe"></div>
+      <button class="wide">Сменить пароль</button></form>
+    <button class="wide" id="out">Выйти из аккаунта</button>`;
+  $('#af').onchange = e => guard(async () => {
+    const f = e.target.files[0]; if (!f) return;
+    const blob = await shrink(f);
+    const {path} = await auth('api_start_upload', {p_kind:'avatar', p_ext:'jpg'});
+    await uploadFile(path, blob);
+    const r = await auth('api_set_avatar', {p_path: path});
+    removeFile(r.old); toast('Аватарка обновлена'); await pages.settings();
+  });
+  $('#nf').onsubmit = async e => {
+    e.preventDefault(); $('#ne').textContent = '';
+    try { await auth('api_set_nick', {p_nick: $('#n').value}); toast('Ник сохранён'); await pages.settings(); }
+    catch(x){ $('#ne').textContent = x.message; }
+  };
+  $('#pf').onsubmit = async e => {
+    e.preventDefault(); $('#pe').textContent = '';
+    try { const r = await auth('api_change_password', {p_old: $('#po').value, p_new: $('#pn').value}); store.set(r.token); e.target.reset(); toast('Пароль изменён'); }
+    catch(x){ $('#pe').textContent = x.message; }
+  };
+  $('#out').onclick = () => guard(async () => { await auth('api_logout'); store.set(null); me = null; chrome(); location.hash = '#/feed'; });
+};
+
+pages.chats = async () => {
+  if (needLogin()) return;
+  const my = seq;
+  const draw = async () => {
+    const d = await auth('api_dialogs');
+    if (my !== seq) return;
+    app.innerHTML = '<h2>Сообщения</h2>' + (d.length ? d.map(x => `<a class="item ${x.unread ? 'new' : ''}" href="#/chat/${esc(x.peer.id)}">${ava(x.peer)}
+      <span class="grow"><span class="name">${nick(x.peer)}</span><br><span class="dim">${x.mine ? 'Ты: ' : ''}${x.sticker ? 'стикер ' + (STICKERS[x.sticker] || '') : esc(x.body.slice(0,40))}</span></span>
+      ${x.unread ? `<b class="liked">${x.unread}</b>` : ''}</a>`).join('')
+      : '<div class="empty">Сообщений пока нет.<br>Открой чей-нибудь профиль и нажми «Написать»</div>');
+  };
+  await draw();
+  if (my === seq) timers.push(setInterval(() => draw().catch(()=>{}), 5000));
+};
+
+pages.chat = async id => {
+  if (needLogin()) return;
+  const my = seq;
+  let last = '';
+  app.innerHTML = `<div id="head"></div><div class="chat"></div>
+    <div class="composer"><div><form class="send"><button type="button" class="st">🙂</button><input maxlength="1000" placeholder="Сообщение…"><button class="main">➤</button></form>${stickerPanel()}</div></div>`;
+  const list = $('.chat', app), input = $('.composer input', app), panel = $('.stickers', app);
+  const load = async () => {
+    const r = await auth('api_messages', {p_with: id});
+    if (my !== seq || !r.peer) return;
+    const sig = JSON.stringify(r);
+    if (sig === last) return;
+    const bottom = !last || innerHeight + scrollY > document.body.scrollHeight - 250;
+    last = sig;
+    refreshMe();
+    $('#head').innerHTML = userRow(r.peer);
+    list.innerHTML = r.messages.map(m => `<div class="msg ${m.mine ? 'mine' : ''} ${m.sticker ? 'st' : ''}">${m.sticker ? sticker(m.sticker) : esc(m.body)}<small>${when(m.created_at)}${m.mine ? (m.read ? ' ✓✓' : ' ✓') : ''}</small></div>`).join('') || '<div class="empty">Напиши первое сообщение</div>';
+    if (bottom) scrollTo(0, document.body.scrollHeight);
+  };
+  const send = (body, st) => guard(async () => {
+    if (!st) input.value = '';
+    panel.classList.remove('open');
+    try { await auth('api_send_message', {p_to: id, p_body: body, p_sticker: st}); }
+    catch(e){ if (!st) input.value = body; throw e; }
+    await load(); scrollTo(0, document.body.scrollHeight);
+  });
+  $('form', app).onsubmit = e => { e.preventDefault(); if (input.value.trim()) send(input.value, null); };
+  $('.st', app).onclick = () => panel.classList.toggle('open');
+  panel.onclick = e => { const b = e.target.closest('[data-sticker]'); if (b) send('', b.dataset.sticker); };
+  await load();
+  if (my === seq) timers.push(setInterval(() => load().catch(()=>{}), 3000));
+};
+
+pages.notes = async () => {
+  if (needLogin()) return;
+  const my = seq;
+  const items = await auth('api_notifications');
+  if (my !== seq) return;
+  const what = {like:'лайк на ролик', comment:'комментарий к ролику', follow:'подписка на тебя'};
+  app.innerHTML = '<h2>Уведомления</h2>' + (items.length ? items.map(n => `<a class="item ${n.read ? '' : 'new'}" href="${n.video_id ? '#/v/' + n.video_id : '#/u/' + esc(n.actor.id)}">${ava(n.actor)}
+    <span class="grow"><span class="name">${nick(n.actor)}</span><br>${what[n.type] || ''}${n.title ? ' «' + esc(n.title) + '»' : ''}<br><span class="dim">${when(n.created_at)}</span></span></a>`).join('') : '<div class="empty">Пока тихо</div>');
+  me.unread_notes = 0; chrome();
+};
+
+pages.admin = async () => {
+  if (needLogin()) return;
+  if (!me.owner){ location.hash = '#/feed'; return; }
+  app.innerHTML = `<h2>👑 Панель владельца</h2><div id="stats" class="card pad"></div><div id="reports"></div>
+    <h2>Аккаунты</h2><input id="q" placeholder="Поиск по нику или логину" style="margin-bottom:10px"><div id="users"></div>`;
+  const my = seq;
+  let n = 0;
+  const load = async () => {
+    const call = ++n;
+    const r = await auth('api_admin', {p_query: $('#q') ? $('#q').value : ''});
+    if (my !== seq || call !== n) return;
+    $('#stats').innerHTML = `Аккаунтов: <b>${r.stats.users}</b> · Роликов: <b>${r.stats.videos}</b> · Занято: <b>${(r.stats.bytes/1048576).toFixed(0)} МБ</b> из 1024`;
+    $('#reports').innerHTML = r.reports.length ? '<h2>Жалобы</h2>' + r.reports.map(x => `<div class="item"><a class="grow" href="#/v/${x.video_id}">«${esc(x.title)}» — жалоб: ${x.count}</a><button class="small" data-ok="${x.video_id}">Всё норм</button></div>`).join('') : '';
+    $('#users').innerHTML = r.users.map(u => `<div class="item">${ava(u)}<a class="grow" href="#/u/${esc(u.id)}"><span class="name">${nick(u)}</span><br><span class="dim">${esc(u.login)}${u.banned ? ' · заблокирован' : ''}</span></a>
+      <button class="small" data-ver="${esc(u.id)}" data-v="${u.verified ? 0 : 1}">${u.verified ? '− галочка' : '+ галочка'}</button>
+      ${u.owner ? '' : `<button class="small" data-ban="${esc(u.id)}" data-v="${u.banned ? 0 : 1}">${u.banned ? '🔓' : '⛔'}</button>`}</div>`).join('');
+  };
+  $('#q').oninput = () => guard(load);
+  $('#users').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ver) guard(async () => { await auth('api_set_verified', {p_user: b.dataset.ver, p_value: b.dataset.v === '1'}); await load(); }, b);
+    else if (confirm(b.dataset.v === '1' ? 'Заблокировать?' : 'Разблокировать?')) guard(async () => { await auth('api_set_banned', {p_user: b.dataset.ban, p_value: b.dataset.v === '1'}); await load(); }, b);
+  };
+  $('#reports').onclick = e => { const b = e.target.closest('[data-ok]'); if (b) guard(async () => { await auth('api_dismiss_report', {p_video: +b.dataset.ok}); await load(); }); };
+  await load();
+};
+
+/* ---------- меню и переходы ---------- */
+function chrome(){
+  const h = location.hash || '#/feed';
+  const badge = n => n > 0 ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '';
+  const tab = (href, icon, label, n) => `<a href="${href}" class="${h.startsWith(href) ? 'on' : ''}"><i>${icon}</i>${label}${badge(n)}</a>`;
+  $('#nav').innerHTML = tab('#/feed','🏠','Лента') + tab('#/search','🔍','Поиск') + tab('#/upload','➕','Выложить')
+    + tab('#/chats','✉️','Чаты', me && me.unread_messages) + tab(me ? '#/me' : '#/login','👤', me ? 'Профиль' : 'Войти');
+  $('#top').innerHTML = me ? `<a class="bell" href="#/notes">🔔${badge(me.unread_notes)}</a>` : '<a href="#/login"><button class="small main">Войти</button></a>';
+}
+async function refreshMe(){
+  if (!store.get()){ me = null; chrome(); return; }
+  try { me = await auth('api_me'); } catch(e){ if (e.code === 'NOT_AUTH') me = null; else if (!me) toast(e.message); }
+  chrome();
+}
+async function route(){
+  seq++;
+  timers.forEach(clearInterval); timers = [];
+  const [name = 'feed', a, b] = location.hash.replace(/^#\/?/, '').split('/');
+  const page = {'':'feed', u:'user', v:'video'}[name] || name;
+  chrome(); scrollTo(0, 0);
+  app.innerHTML = '<div class="empty">Загрузка…</div>';
+  const my = seq;
+  try { await (Object.hasOwn(pages, page) ? pages[page] : pages.feed)(a, b); }
+  catch(e){ if (my === seq) app.innerHTML = `<div class="empty error">${esc(e.message)}</div>`; }
+}
+
+(async function start(){
+  if (KEY.startsWith('sb_secret_')){
+    app.innerHTML = '<div class="empty error">В config.js вставлен СЕКРЕТНЫЙ ключ. Замени его на publishable и удали секретный ключ в Supabase!</div>'; return;
+  }
+  if (!/^https?:\/\//.test(BASE) || !KEY || KEY.startsWith('ВСТАВЬ')){
+    app.innerHTML = '<div class="empty">Сайт ещё не подключён к базе.<br>Открой файл <b>config.js</b> и вставь Project URL и publishable ключ из Supabase.</div>'; return;
+  }
+  await refreshMe();
+  addEventListener('hashchange', route);
+  route();
+  setInterval(() => { if (!document.hidden && me) refreshMe(); }, 15000);
+})();
+</script>
+</body>
+</html>
